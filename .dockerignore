@@ -1,0 +1,10 @@
+# Jamais dans l'image : secrets, dépendances et sorties locales.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+coverage
+*.tsbuildinfo
+.git
+test

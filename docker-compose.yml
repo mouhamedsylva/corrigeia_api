@@ -1,0 +1,47 @@
+# Services de développement local : `docker compose up -d`
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: corrigeia
+      POSTGRES_PASSWORD: corrigeia
+      POSTGRES_DB: corrigeia
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U corrigeia -d corrigeia']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # File de traitement des copies (BullMQ) : les tâches survivent à un redémarrage.
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - redis-data:/data
+
+  # Stockage des photos, compatible S3.
+  storage:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: corrigeia
+      RUSTFS_SECRET_KEY: corrigeia-dev-secret
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: ':9000'
+    ports:
+      - '127.0.0.1:9000:9000'
+    volumes:
+      - storage-data:/data
+
+volumes:
+  postgres-data:
+  redis-data:
+  storage-data:
